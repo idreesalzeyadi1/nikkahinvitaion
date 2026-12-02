@@ -7,7 +7,7 @@ An interactive, multi-stage digital wedding invitation designed for **Sayyed Moh
 - **Stage 2 — Sacred Shia Muslim Intro:** Rotating Islamic 8-point geometry, *Bismillah*, respectful invocations to **Maula Ali (A.S.)** & **Bibi Fatematuz Zahra (S.A.)**, and Urdu couplets.
 - **Stage 3 — Scrollable Invitation & Countdown Podium:** Live countdown timer to **19 January 2027, 7:00 PM**, Nikaah & Reception schedule, a clickable **Hussainy Hall (Kodinar, Gujarat)** venue card that opens Google Maps directions, `.ics` calendar download, and interactive **Salawat counter** starting at `110`.
 - **Wedding audio:** Plays `alzahra.mp3` when the invitation opens where browser autoplay is permitted. Some browsers require a tap on the invitation seal or music control before sound can start.
-- **Family RSVP:** Guests can share their name, attendance, and family guest count in a WhatsApp message addressed to the hosts. They must tap **Send** in WhatsApp; this static site does not send messages automatically or require a backend.
+- **Family RSVP:** Guests can share their name, attendance, family guest count, optional contact, and duas in a neatly formatted WhatsApp message with the event and venue details. They must tap **Send** in WhatsApp; this static site does not send messages automatically or require a backend.
 
 ## Project Structure
 ```text

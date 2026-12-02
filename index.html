@@ -1635,14 +1635,22 @@
       const name = document.getElementById('rsvpName').value.trim();
       const phone = document.getElementById('rsvpPhone').value.trim();
       const msg = document.getElementById('rsvpMsg').value.trim();
-
-      const text =
-        `Nikah RSVP — Sayyed Mohammad Naqi & Sayyedda Tafsir Fatema\n` +
-        `Name/Family: ${name}\n` +
-        (phone ? `Phone: ${phone}\n` : '') +
-        `Response: ${selectedChoice}\n` +
-        `Total Guests / Family Members: ${guestTotal}\n` +
-        (msg ? `Duas/Note: ${msg}` : '');
+      const isAttending = selectedChoice.startsWith('Joyfully');
+      const text = [
+        '🌙 *NIKAAH RSVP* 🌙',
+        '*Sayyed Mohammad Naqi & Sayyedda Tafsir Fatema*',
+        '',
+        `👤 *Name / Family:* ${name}`,
+        `💌 *Response:* ${selectedChoice}`,
+        ...(isAttending ? [`👨‍👩‍👧‍👦 *Total guests attending:* ${guestTotal}`] : []),
+        ...(phone ? [`📱 *Contact:* ${phone}`] : []),
+        ...(msg ? ['', '📝 *Message / Duas:*', msg] : []),
+        '',
+        '📅 *Event:* 19 January 2027',
+        '📍 *Venue:* Hussainy Hall, Kodinar, Gujarat',
+        '',
+        '_Sent via the wedding invitation_'
+      ].join('\n');
 
       const encoded = encodeURIComponent(text);
       const url = HOST_WHATSAPP
