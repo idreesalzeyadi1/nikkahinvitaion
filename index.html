@@ -1096,7 +1096,7 @@
 
   <!-- Playback starts after a user gesture for browser autoplay compatibility. -->
   <audio id="manqabatAudio" loop preload="auto" playsinline>
-    <source src="alzahra1.mp3" type="audio/mpeg" />
+    <source src="alzahra2.mp3" type="audio/mpeg" />
   </audio>
 
   <!-- STEP 1: TAP TO OPEN GATE SCREEN WITH GROOM (LEFT) & BRIDE (RIGHT) -->
@@ -1589,7 +1589,7 @@
         const autoplayBlocked = error.name === 'NotAllowedError';
         syncBeatUI(autoplayBlocked ? 'Tap for music' : 'Audio unavailable');
         if (!autoplayBlocked) {
-          console.error('Unable to play alzahra1.mp3:', error);
+          console.error('Unable to play alzahra2.mp3:', error);
         }
       });
     }
