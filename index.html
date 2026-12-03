@@ -384,6 +384,28 @@
       margin-top: 6px;
     }
 
+    .gate-music-btn {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      z-index: 206;
+      transform: translateX(-50%);
+      padding: 10px 18px;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: rgba(25, 2, 5, 0.88);
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .gate-music-btn:hover {
+      background: rgba(110, 16, 33, 0.95);
+    }
+
     @media (max-width: 540px) {
       .tap-medallion {
         width: 136px;
@@ -1059,8 +1081,8 @@
     <span class="beat-label" id="beatLabel">Tap for music</span>
   </button>
 
-  <!-- Background wedding song; audible autoplay depends on browser permission. -->
-  <audio id="manqabatAudio" loop autoplay preload="auto" playsinline>
+  <!-- Playback starts after a user gesture for browser autoplay compatibility. -->
+  <audio id="manqabatAudio" loop preload="auto" playsinline>
     <source src="alzahra.mp3" type="audio/mpeg" />
   </audio>
 
@@ -1182,6 +1204,10 @@
       <span class="tap-top">Ya Ali Madad (AS)</span>
       <span class="tap-main">Tap To<br>Open</span>
       <span class="tap-sub">Nikah Invite</span>
+    </button>
+    <button type="button" class="gate-music-btn" id="gateMusicBtn" onclick="toggleAudio()">
+      <span aria-hidden="true">♫</span>
+      <span id="gateMusicLabel">Play Music</span>
     </button>
   </div>
 
@@ -1517,16 +1543,19 @@
     function syncBeatUI(idleLabel = 'Tap for music') {
       const btn = document.getElementById('beatBtn');
       const label = document.getElementById('beatLabel');
+      const gateMusicLabel = document.getElementById('gateMusicLabel');
       if (isPlaying) {
         btn.classList.add('playing');
         btn.setAttribute('aria-label', 'Pause Al Zahra song');
         btn.title = 'Pause Al Zahra song';
         label.textContent = 'Pause song';
+        gateMusicLabel.textContent = 'Pause Music';
       } else {
         btn.classList.remove('playing');
         btn.setAttribute('aria-label', 'Play Al Zahra song');
         btn.title = idleLabel;
         label.textContent = idleLabel;
+        gateMusicLabel.textContent = 'Play Music';
       }
     }
 
@@ -1545,10 +1574,6 @@
         }
       });
     }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      playSoftAudio();
-    });
 
     function unlockGate() {
       const gate = document.getElementById('gate-overlay');
