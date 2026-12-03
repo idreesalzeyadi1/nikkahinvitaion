@@ -586,6 +586,19 @@
       overflow-wrap: break-word;
     }
 
+    .couple-parentage {
+      display: block;
+      margin-top: 4px;
+      color: var(--gold-light);
+      -webkit-text-fill-color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.62rem, 2.4vw, 0.78rem);
+      font-style: normal;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+    }
+
     .couple-and {
       display: inline-block;
       font-family: 'Cormorant Garamond', serif;
@@ -1221,9 +1234,15 @@
         <div class="ya-ali-tag">یا علی مدد (ع)</div>
         <p style="font-style: italic; color: var(--cream-muted); font-size: 1.05rem;">Together with their families</p>
         <h1 class="couple-script gold-shimmer">
-          <span class="couple-name">Mohammad Naqi Naqvi</span>
+          <span class="couple-person">
+            <span class="couple-name">Mohammad Naqi Naqvi</span>
+            <span class="couple-parentage">Son of Rehman Miya Naqvi</span>
+          </span>
           <span class="couple-and">&amp;</span>
-          <span class="couple-name">Tafsir Fatema Naqvi</span>
+          <span class="couple-person">
+            <span class="couple-name">Tafsir Fatema Naqvi</span>
+            <span class="couple-parentage">Daughter of Firoz Haider Naqvi</span>
+          </span>
         </h1>
         <p style="font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.2em; color: var(--gold);">
           ARE ENTERING NIKAH
@@ -1570,7 +1589,7 @@
         const autoplayBlocked = error.name === 'NotAllowedError';
         syncBeatUI(autoplayBlocked ? 'Tap for music' : 'Audio unavailable');
         if (!autoplayBlocked) {
-          console.error('Unable to play alzahra.mp3:', error);
+          console.error('Unable to play alzahra1.mp3:', error);
         }
       });
     }
