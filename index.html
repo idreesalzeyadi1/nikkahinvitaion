@@ -1614,6 +1614,9 @@
         <button type="submit" class="send-rsvp-btn">Submit RSVP</button>
         <p class="rsvp-form-status" id="rsvpFormStatus" role="status" aria-live="polite"></p>
       </form>
+      <p class="rsvp-form-status" id="rsvpAlreadySubmitted" role="status" aria-live="polite" hidden>
+        Thank you! Your RSVP has already been submitted from this browser.
+      </p>
     </section>
 
     <!-- CARD 7: THANK YOU OUTRO -->
@@ -1920,6 +1923,20 @@
     let rsvpReminderShown = false;
     let rsvpNoticeAction = () => closeRsvpNotice();
 
+    function initializeRsvpSubmissionState() {
+      try {
+        rsvpSubmitted = localStorage.getItem('nikahRsvpSubmitted') === 'true';
+        if (rsvpSubmitted) {
+          document.getElementById('rsvpForm').hidden = true;
+          document.getElementById('rsvpAlreadySubmitted').hidden = false;
+        }
+      } catch (error) {
+        console.warn('Unable to check saved RSVP status:', error);
+      }
+    }
+
+    initializeRsvpSubmissionState();
+
     function showRsvpNotice(title, message, actionLabel, action, canDismiss = true) {
       document.getElementById('rsvpNoticeTitle').textContent = title;
       document.getElementById('rsvpNoticeMessage').textContent = message;
@@ -1973,7 +1990,8 @@
       const phone = document.getElementById('rsvpPhone').value.trim();
       const msg = document.getElementById('rsvpMsg').value.trim();
       const isAttending = selectedChoice.startsWith('Joyfully');
-      const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+      const form = e.currentTarget;
+      const submitButton = form.querySelector('button[type="submit"]');
       const status = document.getElementById('rsvpFormStatus');
       const originalLabel = submitButton.textContent;
       const rsvp = {
@@ -2008,6 +2026,15 @@
         rsvpSubmitted = true;
         submitButton.textContent = 'RSVP Saved';
         status.textContent = 'Your RSVP has been saved successfully.';
+        const alreadySubmitted = document.getElementById('rsvpAlreadySubmitted');
+        try {
+          localStorage.setItem('nikahRsvpSubmitted', 'true');
+        } catch (storageError) {
+          console.error('Unable to remember the submitted RSVP in this browser:', storageError);
+          alreadySubmitted.textContent = 'Your RSVP is saved, but this browser cannot remember the submission for your next visit.';
+        }
+        form.hidden = true;
+        alreadySubmitted.hidden = false;
         showRsvpNotice(
           'Thank you!',
           'Your RSVP has been received and saved. We appreciate your reply and duas.',
@@ -2017,7 +2044,11 @@
         );
       } catch (error) {
         console.error('Unable to save RSVP:', error);
-        status.textContent = 'We could not save your RSVP. Please check your connection and try again.';
+        status.textContent = error.code === 'local-storage-unavailable'
+          ? error.message
+          : error.code === 'permission-denied'
+            ? 'Submission denied. This browser may already have submitted, or Firestore rules need to be published.'
+            : 'We could not save your RSVP. Please check your connection and try again.';
         submitButton.disabled = false;
         submitButton.textContent = originalLabel;
       }
