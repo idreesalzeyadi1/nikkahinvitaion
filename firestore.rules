@@ -1,0 +1,39 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'mohammadnaqi@gmail.com';
+    }
+
+    match /rsvps/{rsvpId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'name', 'phone', 'response', 'guestCount', 'message', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'phone', 'response', 'guestCount', 'message', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 40
+        && request.resource.data.response in ['accept', 'decline']
+        && request.resource.data.guestCount is int
+        && request.resource.data.guestCount >= 0
+        && request.resource.data.guestCount <= 100
+        && (
+          (request.resource.data.response == 'accept' && request.resource.data.guestCount >= 1)
+          || (request.resource.data.response == 'decline' && request.resource.data.guestCount == 0)
+        )
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.createdAt == request.time;
+
+      allow get, list: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Nikaah RSVP Admin</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Georgia, serif;
+      color: #fff1be;
+      background: #190206;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px;
+      background: radial-gradient(circle at top, #380610, #190206 60%, #0d0103);
+    }
+
+    button, input { font: inherit; }
+
+    .wrap {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    header, .panel, .stat {
+      border: 1px solid rgba(228, 186, 96, 0.45);
+      border-radius: 16px;
+      background: rgba(25, 2, 5, 0.8);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 4px; font-size: clamp(1.35rem, 4vw, 2rem); }
+    h2 { font-size: 1.15rem; }
+    .muted { color: #d7c6a1; }
+
+    .panel { padding: 24px; }
+    .login-panel { width: min(440px, 100%); margin: 8vh auto; }
+    .field { margin: 16px 0; }
+    label { display: block; margin-bottom: 7px; color: #e4ba60; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(228, 186, 96, 0.5);
+      border-radius: 9px;
+      color: #fff1be;
+      background: #210308;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: 1px solid #e4ba60;
+      border-radius: 999px;
+      color: #190206;
+      background: #e4ba60;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:disabled { cursor: wait; opacity: 0.65; }
+    .secondary { color: #fff1be; background: transparent; }
+    .error { min-height: 1.4em; color: #ffb4a9; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .stat { padding: 18px; }
+    .stat strong { display: block; margin-top: 8px; font-size: 1.8rem; color: #fff1be; }
+    .stat span { color: #d7c6a1; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(228, 186, 96, 0.2);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: #e4ba60; font-size: 0.85rem; }
+    td { overflow-wrap: anywhere; }
+    .response-accept { color: #9ee2ad; }
+    .response-decline { color: #ffb4a9; }
+
+    @media (max-width: 700px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="panel login-panel" id="loginPanel">
+      <h1>Nikaah RSVP Admin</h1>
+      <p class="muted">Sign in with the authorized organizer account to view RSVP details.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">Admin email</label>
+          <input id="email" type="email" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required />
+        </div>
+        <button id="loginButton" type="submit">Sign in</button>
+        <p class="error" id="loginError" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden>
+      <header>
+        <div>
+          <h1>Nikaah RSVP Dashboard</h1>
+          <p class="muted" id="dashboardStatus" aria-live="polite">Connecting to RSVP records...</p>
+        </div>
+        <button type="button" class="secondary" id="logoutButton">Sign out</button>
+      </header>
+
+      <p class="error" id="dashboardError" role="alert"></p>
+
+      <div class="stats" aria-live="polite">
+        <div class="stat"><span>Total responses</span><strong id="totalResponses">0</strong></div>
+        <div class="stat"><span>Attending families</span><strong id="attendingFamilies">0</strong></div>
+        <div class="stat"><span>Guests attending</span><strong id="attendingGuests">0</strong></div>
+        <div class="stat"><span>Declined</span><strong id="declinedResponses">0</strong></div>
+      </div>
+
+      <section class="panel">
+        <h2>RSVP details</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Name / Family</th>
+                <th>Response</th>
+                <th>Guests</th>
+                <th>Phone</th>
+                <th>Message / Duas</th>
+              </tr>
+            </thead>
+            <tbody id="rsvpRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth, db } from './firebase.js';
+    import {
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import {
+      collection,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const ADMIN_EMAIL = 'mohammadnaqi@gmail.com';
+    const loginPanel = document.getElementById('loginPanel');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    const loginButton = document.getElementById('loginButton');
+    const dashboard = document.getElementById('dashboard');
+    const dashboardError = document.getElementById('dashboardError');
+    const dashboardStatus = document.getElementById('dashboardStatus');
+    let stopListening = null;
+
+    function showLoginError(message) {
+      loginError.textContent = message;
+    }
+
+    function showDashboardError(message) {
+      dashboardError.textContent = message;
+      dashboardStatus.textContent = 'Could not load RSVP records.';
+    }
+
+    function setSummary(records) {
+      const attending = records.filter(record => record.response === 'accept');
+      document.getElementById('totalResponses').textContent = records.length;
+      document.getElementById('attendingFamilies').textContent = attending.length;
+      document.getElementById('attendingGuests').textContent = attending.reduce(
+        (total, record) => total + record.guestCount,
+        0
+      );
+      document.getElementById('declinedResponses').textContent =
+        records.filter(record => record.response === 'decline').length;
+    }
+
+    function renderRecords(records) {
+      const tbody = document.getElementById('rsvpRows');
+      tbody.replaceChildren();
+
+      if (records.length === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        cell.textContent = 'No RSVP responses yet.';
+        row.append(cell);
+        tbody.append(row);
+        return;
+      }
+
+      records.forEach(record => {
+        const row = document.createElement('tr');
+        const date = record.createdAt?.toDate
+          ? record.createdAt.toDate().toLocaleString()
+          : '—';
+        const values = [
+          date,
+          record.name,
+          record.response === 'accept' ? 'Attending' : 'Declined',
+          record.guestCount,
+          record.phone || '—',
+          record.message || '—'
+        ];
+
+        values.forEach((value, index) => {
+          const cell = document.createElement('td');
+          cell.textContent = String(value ?? '—');
+          if (index === 2) {
+            cell.className = record.response === 'accept'
+              ? 'response-accept'
+              : 'response-decline';
+          }
+          row.append(cell);
+        });
+        tbody.append(row);
+      });
+    }
+
+    function startListening() {
+      if (stopListening) stopListening();
+      dashboardError.textContent = '';
+      dashboardStatus.textContent = 'Listening for RSVP updates...';
+
+      stopListening = onSnapshot(collection(db, 'rsvps'), snapshot => {
+        const records = snapshot.docs
+          .map(document => document.data())
+          .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
+        setSummary(records);
+        renderRecords(records);
+        dashboardStatus.textContent = `Live updates on · ${records.length} response${records.length === 1 ? '' : 's'}`;
+      }, error => {
+        console.error('Unable to load RSVP records:', error);
+        showDashboardError(
+          error.code === 'permission-denied'
+            ? 'Access denied. Confirm the Firestore rules allow this admin email to read RSVP records.'
+            : 'Could not load RSVP records. Confirm Firestore is enabled and try again.'
+        );
+      });
+    }
+
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      showLoginError('');
+
+      if (email !== ADMIN_EMAIL) {
+        showLoginError('This email is not authorized to view RSVP records.');
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = 'Signing in...';
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        console.error('Admin sign-in failed:', error);
+        showLoginError('Sign-in failed. Check the email and password, and confirm Email/Password sign-in is enabled.');
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = 'Sign in';
+      }
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+      } catch (error) {
+        console.error('Admin sign-out failed:', error);
+        showDashboardError('Could not sign out. Please close this page and try again.');
+      }
+    });
+
+    onAuthStateChanged(auth, async user => {
+      if (stopListening) {
+        stopListening();
+        stopListening = null;
+      }
+
+      if (!user) {
+        loginPanel.hidden = false;
+        dashboard.hidden = true;
+        return;
+      }
+
+      if (user.email?.toLowerCase() !== ADMIN_EMAIL) {
+        try {
+          await signOut(auth);
+        } catch (error) {
+          console.error('Unable to sign out unauthorized account:', error);
+          showLoginError('This account is not authorized. Sign out of Firebase in this browser and try again.');
+          return;
+        }
+        showLoginError('This email is not authorized to view RSVP records.');
+        return;
+      }
+
+      loginPanel.hidden = true;
+      dashboard.hidden = false;
+      startListening();
+    });
+  </script>
+</body>
+</html>
